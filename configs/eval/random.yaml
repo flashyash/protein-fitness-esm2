@@ -1,0 +1,7 @@
+# Random 5-fold CV evaluation configuration.
+# Mutations are randomly assigned to folds — tests interpolation.
+
+split_type: random
+n_folds: 5
+# ProteinGym split file suffix for this scheme.
+split_file_suffix: _fold_random_5.csv

@@ -1,0 +1,39 @@
+# LoRA fine-tuning configuration.
+# LoRA applied to ESM-2 attention query and value projections.
+
+# LoRA hyperparameters
+lora:
+  r: 8                    # rank; ablate 4 and 16 in follow-up runs
+  alpha: 16               # scaling = alpha / r
+  dropout: 0.05
+  target_modules:         # ESM-2 attention projection names
+    - query
+    - value
+  bias: none
+
+# MLP head (same architecture as linear probe)
+head:
+  hidden_dims: [256, 64]
+  activation: relu
+  dropout: 0.1
+
+# Optimizer — two param groups with different LRs
+optimizer: adamw
+lr_lora: 1.0e-4
+lr_head: 1.0e-3
+weight_decay: 1.0e-2
+
+# Scheduler
+scheduler: cosine
+warmup_fraction: 0.1
+
+# Training
+max_epochs: 30
+batch_size: 32
+early_stopping_patience: 5
+early_stopping_metric: val_spearman
+early_stopping_mode: max
+
+seed: 42
+
+log_every_n_steps: 10
