@@ -15,17 +15,15 @@ from __future__ import annotations
 
 import argparse
 import logging
-import subprocess
 from pathlib import Path
 
 import torch
 import yaml
 
 from src.data.proteingym import DMSAssay, load_assays_from_config
-from src.data.splits import SplitType
 from src.models.linear_probe import N_AMINO_ACIDS, LinearProbe, MLPHead
 from src.models.zero_shot import select_device
-from src.train.sweep import run_sweep
+from src.train.sweep import git_sha, run_sweep, split_types_from_eval_configs
 
 logger = logging.getLogger(__name__)
 
@@ -53,23 +51,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--wandb", action="store_true", help="Enable Weights & Biases logging")
     parser.add_argument("--wandb-project", default="protein-fitness-esm2")
     return parser.parse_args()
-
-
-def git_sha() -> str:
-    """Best-effort current git commit SHA (empty string if unavailable)."""
-    try:
-        return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-    except Exception:
-        return ""
-
-
-def split_types_from_eval_configs(eval_configs: list[Path]) -> list[SplitType]:
-    """Read ``split_type`` from each eval YAML into SplitType enums."""
-    out = []
-    for path in eval_configs:
-        cfg = yaml.safe_load(path.read_text())
-        out.append(SplitType(cfg["split_type"]))
-    return out
 
 
 def main() -> None:

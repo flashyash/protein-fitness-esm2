@@ -17,11 +17,13 @@ from __future__ import annotations
 
 import logging
 import math
+import subprocess
 from collections.abc import Callable
 from pathlib import Path
 
 import pandas as pd
 import torch
+import yaml
 
 from src.data.proteingym import DMSAssay
 from src.data.splits import SplitType, fold_assignments_from_frame, iter_folds
@@ -29,6 +31,20 @@ from src.train.callbacks import WandbCallback
 from src.train.trainer import FoldSplit, Trainer, TrainerConfig, build_cosine_schedule
 
 logger = logging.getLogger(__name__)
+
+
+def git_sha() -> str:
+    """Best-effort current git commit SHA (empty string if unavailable)."""
+    try:
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    except Exception:
+        return ""
+
+
+def split_types_from_eval_configs(eval_configs: list[Path]) -> list[SplitType]:
+    """Read ``split_type`` from each eval YAML into SplitType enums."""
+    return [SplitType(yaml.safe_load(Path(p).read_text())["split_type"]) for p in eval_configs]
+
 
 # A model factory builds a fresh (model, optimizer) for one fold. It receives the
 # assay (for the wild-type sequence / hidden size) and the target device.

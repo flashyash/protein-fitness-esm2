@@ -119,3 +119,33 @@ def test_run_linear_probe_smoke(tmp_path) -> None:
     )
     assert proc.returncode == 0, proc.stderr[-3000:]
     _assert_outputs(out_dir)
+
+
+def test_run_lora_smoke(tmp_path) -> None:
+    pytest.importorskip("peft")
+    _, data_dir, data_cfg, model_cfg = _setup(tmp_path, masked_lm=False)
+    train_cfg = _train_yaml(tmp_path / "train.yaml", lora=True)
+    out_dir = tmp_path / "results"
+    proc = _run(
+        "scripts/run_lora.py",
+        [
+            "--data-config",
+            str(data_cfg),
+            "--model-config",
+            str(model_cfg),
+            "--train-config",
+            str(train_cfg),
+            "--data-dir",
+            str(data_dir),
+            "--eval-configs",
+            "configs/eval/random.yaml",
+            "--output-dir",
+            str(out_dir),
+            "--seeds",
+            "42",
+            "--device",
+            "cpu",
+        ],
+    )
+    assert proc.returncode == 0, proc.stderr[-3000:]
+    _assert_outputs(out_dir)
