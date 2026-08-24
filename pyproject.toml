@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "protein-fitness-esm2"
+version = "0.1.0"
+description = "Protein mutation fitness prediction via ESM-2 zero-shot, linear probe, and LoRA fine-tuning on ProteinGym DMS data"
+requires-python = ">=3.11"
+dependencies = [
+    "torch>=2.1",
+    "transformers>=4.40",
+    "peft>=0.10",
+    "accelerate>=0.28",
+    "wandb>=0.16",
+    "gradio>=4.0",
+    "pandas>=2.0",
+    "numpy>=1.26",
+    "scipy>=1.12",
+    "scikit-learn>=1.4",
+    "matplotlib>=3.8",
+    "pyyaml>=6.0",
+    "tqdm>=4.66",
+    "biopython>=1.83",
+]
+# Config handling is plain YAML + argparse (see scripts/ and configs/); no
+# Hydra/OmegaConf, per the spec's "pick one and stick with it".
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.4",
+    "black>=24.0",
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "pre-commit>=3.7",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP"]
+ignore = ["E501"]
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"
+markers = [
+    "integration: end-to-end tests needing real model weights and/or downloaded data",
+]
+
+[tool.coverage.run]
+source = ["src"]

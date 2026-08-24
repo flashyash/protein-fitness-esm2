@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# Data (large files — download via make download-data). Anchored to the repo
+# root so configs/data/ (checked-in YAML) is NOT ignored.
+/data/
+
+# Model checkpoints
+checkpoints/
+
+# Results (populated by runs; only summary tables and per-run READMEs committed)
+results/*
+!results/.gitkeep
+!results/summary_*.csv
+!results/*/
+results/*/*
+!results/**/README.md
+
+# W&B local artifacts
+wandb/
+
+# Jupyter
+.ipynb_checkpoints/
+notebooks/.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Env files
+.env
+*.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Ruff / Black cache
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
