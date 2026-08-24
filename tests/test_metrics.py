@@ -73,13 +73,13 @@ class TestComputeAllMetrics:
         y = np.arange(10, dtype=float)
         result = compute_all_metrics(y, y)
         assert "spearman" in result
-        assert "ndcg_top10" in result
+        assert "ndcg_top_10pct" in result
 
     def test_with_binary_labels(self) -> None:
         rng = np.random.default_rng(0)
         y_true = rng.standard_normal(50)
         y_pred = rng.standard_normal(50)
         y_binary = (y_true > 0).astype(float)
-        result = compute_all_metrics(y_true, y_pred, y_true_binary=y_binary)
+        result = compute_all_metrics(y_true, y_pred, binary_labels=y_binary)
         assert "auc" in result
         assert 0.0 <= result["auc"] <= 1.0
