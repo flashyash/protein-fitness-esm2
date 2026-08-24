@@ -1,0 +1,30 @@
+# Linear probe training configuration.
+# ESM-2 backbone is frozen; only the MLP head is trained.
+
+# MLP head architecture
+head:
+  hidden_dims: [256, 64]
+  activation: relu
+  dropout: 0.1
+
+# Optimizer
+optimizer: adamw
+lr: 1.0e-3
+weight_decay: 1.0e-2
+
+# Scheduler
+scheduler: cosine
+warmup_fraction: 0.1
+
+# Training
+max_epochs: 50
+batch_size: 128
+early_stopping_patience: 10
+early_stopping_metric: val_spearman
+early_stopping_mode: max
+
+# Reproducibility — override per seed sweep via CLI
+seed: 42
+
+# Logging
+log_every_n_steps: 10

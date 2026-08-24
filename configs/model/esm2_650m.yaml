@@ -1,0 +1,14 @@
+# ESM-2 650M parameter model configuration.
+# Used for final runs and the deployed Gradio demo.
+
+model_name: facebook/esm2_t33_650M_UR50D
+hidden_size: 1280
+num_layers: 33
+num_heads: 20
+
+dtype: bf16
+
+# Required at 650M to fit reasonable batch sizes on a single GPU.
+gradient_checkpointing: true
+
+embed_layer: last

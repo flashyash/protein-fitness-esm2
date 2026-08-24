@@ -1,0 +1,7 @@
+# Contiguous 5-fold CV evaluation configuration.
+# Test set is a contiguous 20% block of protein positions.
+# Hardest split — tests extrapolation to unseen regions of the sequence.
+
+split_type: contiguous
+n_folds: 5
+split_file_suffix: _fold_contiguous_5.csv

@@ -1,0 +1,17 @@
+# ESM-2 150M parameter model configuration.
+# Fast iteration; use during development and hyperparameter search.
+
+model_name: facebook/esm2_t30_150M_UR50D
+hidden_size: 640
+num_layers: 30
+num_heads: 20
+
+# Mixed precision: bf16 preferred (Ampere+); falls back to fp16 at runtime.
+dtype: bf16
+
+# Gradient checkpointing: not needed at 150M for typical batch sizes.
+gradient_checkpointing: false
+
+# Embedding layer index to extract from (0-indexed ESM-2 layers).
+# Use the last layer for linear probe embeddings.
+embed_layer: last

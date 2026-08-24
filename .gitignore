@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# Data (large files — download via make download-data)
+data/
+
+# Model checkpoints
+checkpoints/
+
+# Results (populated by runs; only summary tables are committed)
+results/
+!results/.gitkeep
+!results/summary_*.csv
+
+# W&B local artifacts
+wandb/
+
+# Jupyter
+.ipynb_checkpoints/
+notebooks/.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Env files
+.env
+*.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Ruff / Black cache
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/

@@ -1,0 +1,6 @@
+# Modulo 5-fold CV evaluation configuration.
+# Fold assignment: fold = position % 5. Tests positional generalization.
+
+split_type: modulo
+n_folds: 5
+split_file_suffix: _fold_modulo_5.csv
