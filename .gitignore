@@ -18,10 +18,13 @@ env/
 # Model checkpoints
 checkpoints/
 
-# Results (populated by runs; only summary tables are committed)
-results/
+# Results (populated by runs; only summary tables and per-run READMEs committed)
+results/*
 !results/.gitkeep
 !results/summary_*.csv
+!results/*/
+results/*/*
+!results/**/README.md
 
 # W&B local artifacts
 wandb/
