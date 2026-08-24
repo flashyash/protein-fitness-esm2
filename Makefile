@@ -24,7 +24,7 @@ download-data:
 	$(PYTHON) scripts/download_data.py --config $(CONFIG_DATA) --output-dir $(DATA_DIR)
 
 zero-shot:
-	$(PYTHON) scripts/run_zero_shot.py --data-config $(CONFIG_DATA) --model-config $(CONFIG_MODEL)
+	$(PYTHON) scripts/run_zero_shot.py --config $(CONFIG_DATA) --model facebook/esm2_t30_150M_UR50D --data-dir $(DATA_DIR)
 
 linear-probe:
 	$(PYTHON) scripts/run_linear_probe.py \
