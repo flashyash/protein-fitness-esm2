@@ -53,6 +53,7 @@ class TestNDCG:
     def test_k_is_ceil_fraction(self) -> None:
         """k = ceil(top_fraction * N), matching ProteinGym formulation."""
         import math
+
         N = 17
         top_fraction = 0.1
         expected_k = math.ceil(top_fraction * N)  # = 2

@@ -101,7 +101,11 @@ def main() -> None:
         )
         logger.info(
             "%-42s spearman=%.4f ndcg=%.4f n=%d (%.1fs)",
-            assay.assay_id, m["spearman"], m["ndcg_top_10pct"], len(scored), time.time() - start,
+            assay.assay_id,
+            m["spearman"],
+            m["ndcg_top_10pct"],
+            len(scored),
+            time.time() - start,
         )
 
     per_assay = pd.DataFrame(records)

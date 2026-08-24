@@ -55,8 +55,7 @@ def token_idx_to_protein_pos(token_idx: int) -> int:
     """
     if token_idx < _CLS_OFFSET:
         raise ValueError(
-            f"token_idx {token_idx} does not map to a residue "
-            f"(index 0 is the <cls> token)"
+            f"token_idx {token_idx} does not map to a residue " f"(index 0 is the <cls> token)"
         )
     return token_idx - _CLS_OFFSET
 

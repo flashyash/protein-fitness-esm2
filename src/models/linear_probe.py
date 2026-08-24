@@ -109,7 +109,7 @@ class LinearProbe(nn.Module):
         model_config: dict,
         train_config: dict,
         device: torch.device | None = None,
-    ) -> "LinearProbe":
+    ) -> LinearProbe:
         """Construct a LinearProbe from parsed YAML configs.
 
         Args:

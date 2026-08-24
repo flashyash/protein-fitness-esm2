@@ -14,7 +14,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 import pytest
 import torch
@@ -27,9 +26,39 @@ from src.data.tokenize import (
 
 # Standard ESM-2 vocabulary (ids 0..32). mask_token_id == 32, cls == 0, eos == 2.
 ESM_VOCAB = [
-    "<cls>", "<pad>", "<eos>", "<unk>",
-    "L", "A", "G", "V", "S", "E", "R", "T", "I", "D", "P", "K", "Q", "N", "F",
-    "Y", "M", "H", "W", "C", "X", "B", "U", "Z", "O", ".", "-", "<null_1>", "<mask>",
+    "<cls>",
+    "<pad>",
+    "<eos>",
+    "<unk>",
+    "L",
+    "A",
+    "G",
+    "V",
+    "S",
+    "E",
+    "R",
+    "T",
+    "I",
+    "D",
+    "P",
+    "K",
+    "Q",
+    "N",
+    "F",
+    "Y",
+    "M",
+    "H",
+    "W",
+    "C",
+    "X",
+    "B",
+    "U",
+    "Z",
+    "O",
+    ".",
+    "-",
+    "<null_1>",
+    "<mask>",
 ]
 
 
@@ -89,7 +118,7 @@ class TestMaskPosition:
 @pytest.fixture(scope="module")
 def tiny_model_dir(tmp_path_factory) -> str:
     """Create a tiny random ESM-2 model + tokenizer on disk (no HF download)."""
-    transformers = pytest.importorskip("transformers")
+    pytest.importorskip("transformers")
     from transformers import EsmConfig, EsmForMaskedLM, EsmTokenizer
 
     model_dir = tmp_path_factory.mktemp("tiny_esm")

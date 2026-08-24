@@ -26,12 +26,16 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--data-config", type=Path, required=True)
     parser.add_argument("--model-config", type=Path, required=True)
     parser.add_argument("--train-config", type=Path, required=True)
-    parser.add_argument("--eval-configs", type=Path, nargs="+",
-                        default=[
-                            Path("configs/eval/random.yaml"),
-                            Path("configs/eval/modulo.yaml"),
-                            Path("configs/eval/contiguous.yaml"),
-                        ])
+    parser.add_argument(
+        "--eval-configs",
+        type=Path,
+        nargs="+",
+        default=[
+            Path("configs/eval/random.yaml"),
+            Path("configs/eval/modulo.yaml"),
+            Path("configs/eval/contiguous.yaml"),
+        ],
+    )
     parser.add_argument("--output-dir", type=Path, default=Path("results/linear_probe"))
     parser.add_argument("--seeds", type=int, nargs="+", default=[42, 43, 44])
     parser.add_argument("--wandb-project", default="protein-fitness-esm2")

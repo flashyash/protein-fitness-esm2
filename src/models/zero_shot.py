@@ -101,7 +101,7 @@ class MaskedMarginalsScorer:
     @classmethod
     def from_pretrained(
         cls, model_name: str, device: str | None = None, batch_size: int = 8
-    ) -> "MaskedMarginalsScorer":
+    ) -> MaskedMarginalsScorer:
         """Alias for the constructor (loads from a HuggingFace id or local path)."""
         return cls(model_name, device=device, batch_size=batch_size)
 
@@ -191,12 +191,20 @@ class MaskedMarginalsScorer:
                 continue
             pos0 = pos_1idx - 1  # ProteinGym is 1-indexed.
             if pos0 < 0 or pos0 >= len(sequence):
-                logger.warning("Skipping %s: position %d out of range for L=%d", mutant, pos_1idx, len(sequence))
+                logger.warning(
+                    "Skipping %s: position %d out of range for L=%d",
+                    mutant,
+                    pos_1idx,
+                    len(sequence),
+                )
                 continue
             if sequence[pos0] != wt:
                 logger.warning(
                     "Skipping %s: wild-type %s != sequence[%d]=%s",
-                    mutant, wt, pos_1idx, sequence[pos0],
+                    mutant,
+                    wt,
+                    pos_1idx,
+                    sequence[pos0],
                 )
                 continue
             parsed.append((mutant, wt, pos0, mt))

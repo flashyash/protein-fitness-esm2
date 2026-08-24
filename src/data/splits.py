@@ -14,17 +14,17 @@ it only slices a mutations frame according to an assignment table.
 from __future__ import annotations
 
 import logging
+from collections.abc import Iterator
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
-from typing import Iterator
 
 import pandas as pd
 
 logger = logging.getLogger(__name__)
 
 
-class SplitType(str, Enum):
+class SplitType(StrEnum):
     """The three ProteinGym supervised CV schemes."""
 
     RANDOM = "random"
@@ -100,9 +100,10 @@ def _merge_folds(mutations: pd.DataFrame, fold_assignments: pd.DataFrame) -> pd.
     # Fast path: row-aligned assignment (same mutants, same order). This is the
     # common case when a fold table is sliced from the same frame, and it is the
     # only correct interpretation when mutant strings are not unique.
-    if len(fold_assignments) == len(mutations) and (
-        mutations["mutant"].to_numpy() == fold_assignments["mutant"].to_numpy()
-    ).all():
+    if (
+        len(fold_assignments) == len(mutations)
+        and (mutations["mutant"].to_numpy() == fold_assignments["mutant"].to_numpy()).all()
+    ):
         merged = mutations.copy()
         merged["fold"] = fold_assignments["fold"].to_numpy()
         return merged

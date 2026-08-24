@@ -40,12 +40,10 @@ REFERENCE_URL = (
     "reference_files/DMS_substitutions.csv"
 )
 DEFAULT_SUBS_URL = (
-    "https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.1/"
-    "DMS_ProteinGym_substitutions.zip"
+    "https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.1/" "DMS_ProteinGym_substitutions.zip"
 )
 DEFAULT_FOLDS_URL = (
-    "https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.1/"
-    "cv_folds_singles_substitutions.zip"
+    "https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.1/" "cv_folds_singles_substitutions.zip"
 )
 
 
@@ -100,7 +98,9 @@ def download_reference_csv(output_dir: Path, force: bool = False) -> Path:
     return dest
 
 
-def _extract_requested(zip_path: Path, assay_ids: list[str], dest_dir: Path, force: bool) -> list[Path]:
+def _extract_requested(
+    zip_path: Path, assay_ids: list[str], dest_dir: Path, force: bool
+) -> list[Path]:
     """Extract ``<DMS_id>.csv`` members for the requested assays from a zip.
 
     Matches on the archive member's *basename* so it works regardless of the

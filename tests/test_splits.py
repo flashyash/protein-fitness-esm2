@@ -13,9 +13,8 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
-import pytest
 
-from src.data.splits import FoldSplit, SplitType, get_fold_split, iter_folds
+from src.data.splits import SplitType, iter_folds
 
 
 def make_synthetic_mutations(n: int, seq_len: int, seed: int = 0) -> pd.DataFrame:
@@ -47,9 +46,7 @@ def make_random_fold_assignments(n: int, n_folds: int = 5, seed: int = 0) -> pd.
     return pd.DataFrame({"mutant": mutations, "fold": folds})
 
 
-def make_contiguous_fold_assignments(
-    mutations: pd.DataFrame, n_folds: int = 5
-) -> pd.DataFrame:
+def make_contiguous_fold_assignments(mutations: pd.DataFrame, n_folds: int = 5) -> pd.DataFrame:
     """Generate contiguous fold assignments based on position."""
     sorted_positions = np.sort(mutations["position"].unique())
     n_pos = len(sorted_positions)

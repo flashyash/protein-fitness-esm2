@@ -16,10 +16,10 @@ import logging
 
 import torch
 import torch.nn as nn
-from peft import LoraConfig, TaskType, get_peft_model
+from peft import LoraConfig
 from transformers import EsmModel
 
-from src.models.linear_probe import MLPHead, MutationRepresentation
+from src.models.linear_probe import MLPHead
 
 logger = logging.getLogger(__name__)
 
@@ -48,7 +48,7 @@ class LoRAFitnessModel(nn.Module):
         model_config: dict,
         train_config: dict,
         device: torch.device | None = None,
-    ) -> "LoRAFitnessModel":
+    ) -> LoRAFitnessModel:
         """Construct a LoRAFitnessModel from parsed YAML configs.
 
         Applies LoRA adapters to Q and V projections as specified in train_config.
