@@ -89,6 +89,28 @@ def load_fold_assignments(path: str | Path) -> pd.DataFrame:
     return df
 
 
+def fold_assignments_from_frame(fold_df: pd.DataFrame, split_type: SplitType) -> pd.DataFrame:
+    """Extract a ``[mutant, fold]`` assignment for one scheme from a ProteinGym fold CSV.
+
+    ProteinGym ships one fold CSV per assay carrying all three scheme columns
+    (``fold_random_5``, ``fold_modulo_5``, ``fold_contiguous_5``). This selects the
+    column for ``split_type`` and normalizes it to ``fold``.
+
+    Args:
+        fold_df: The assay's fold table (must contain ``mutant`` and the scheme column).
+        split_type: Which CV scheme to extract.
+
+    Returns:
+        DataFrame with columns ``mutant`` and ``fold``.
+    """
+    col = split_type.fold_column
+    if col not in fold_df.columns:
+        raise ValueError(
+            f"Fold column {col!r} not in fold table (columns: {list(fold_df.columns)})"
+        )
+    return fold_df[["mutant", col]].rename(columns={col: "fold"})
+
+
 def _merge_folds(mutations: pd.DataFrame, fold_assignments: pd.DataFrame) -> pd.DataFrame:
     """Attach a ``fold`` column to ``mutations`` by joining on ``mutant``.
 
