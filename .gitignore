@@ -11,8 +11,9 @@ build/
 venv/
 env/
 
-# Data (large files — download via make download-data)
-data/
+# Data (large files — download via make download-data). Anchored to the repo
+# root so configs/data/ (checked-in YAML) is NOT ignored.
+/data/
 
 # Model checkpoints
 checkpoints/

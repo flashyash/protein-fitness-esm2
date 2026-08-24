@@ -1,0 +1,56 @@
+# Starter 10-assay subset of the ProteinGym DMS substitution benchmark.
+#
+# Selection rules (see PROJECT_SPEC.md, "Starter 10-assay subset"):
+#   * 2 assays from each of the 5 coarse functional categories
+#     (Stability, Activity, Binding, Expression, OrganismalFitness).
+#   * Sequence length < 500 residues (training / scoring speed).
+#   * >= 1500 measured single substitutions where possible (statistical power).
+#     Stability is relaxed to >= 1000: only one Stability assay clears 1500 under
+#     the length cap, so the second is a short Tsuboyama-2023 domain (~1350 muts).
+#   * A mix of MSA depths (Neff/L category) within each pair for diversity.
+#
+# All fields below are copied from ProteinGym reference_files/DMS_substitutions.csv
+# (v1.3). `dms_id` is the authoritative key used to locate the assay + fold CSVs.
+
+version: "1.3"
+
+assays:
+  # ---- Stability ----
+  - dms_id: ESTA_BACSU_Nutschel_2020            # esterase; len 212; n=2172; MSA depth High
+    category: Stability
+    uniprot_id: ESTA_BACSU
+  - dms_id: CBPA2_HUMAN_Tsuboyama_2023_1O6X     # short domain; len 72; n=1357; MSA depth Medium
+    category: Stability
+    uniprot_id: CBPA2_HUMAN
+
+  # ---- Activity ----
+  - dms_id: A0A247D711_LISMN_Stadelmann_2021    # len 87; n=1653; MSA depth Low (shallow alignment)
+    category: Activity
+    uniprot_id: A0A247D711_LISMN
+  - dms_id: MET_HUMAN_Estevam_2023              # MET kinase; len 287; n=5393; MSA depth Medium
+    category: Activity
+    uniprot_id: MET_HUMAN
+
+  # ---- Binding ----
+  - dms_id: RASK_HUMAN_Weng_2022_binding-DARPin_K55  # KRAS; len 188; n=3084; MSA depth High
+    category: Binding
+    uniprot_id: RASK_HUMAN
+  - dms_id: Q53Z42_HUMAN_McShan_2019_binding-TAPBPR  # len 365; n=3344; MSA depth Medium
+    category: Binding
+    uniprot_id: Q53Z42_HUMAN
+
+  # ---- Expression ----
+  - dms_id: VKOR1_HUMAN_Chiasson_2020_abundance # len 163; n=2695; MSA depth Medium
+    category: Expression
+    uniprot_id: VKOR1_HUMAN
+  - dms_id: TPMT_HUMAN_Matreyek_2018            # len 245; n=3648; MSA depth Medium
+    category: Expression
+    uniprot_id: TPMT_HUMAN
+
+  # ---- OrganismalFitness ----
+  - dms_id: BLAT_ECOLX_Stiffler_2015            # beta-lactamase; len 286; n=4996. CALIBRATION target.
+    category: OrganismalFitness
+    uniprot_id: BLAT_ECOLX
+  - dms_id: R1AB_SARS2_Flynn_2022               # SARS-CoV-2 nsp5; len 306; n=5725; MSA depth Medium
+    category: OrganismalFitness
+    uniprot_id: R1AB_SARS2
