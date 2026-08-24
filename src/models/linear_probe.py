@@ -1,11 +1,11 @@
 """Linear probe on frozen ESM-2 embeddings.
 
 Architecture:
-  1. ESM-2 backbone (frozen weights) extracts per-residue embeddings from
-     the wild-type sequence. Shape: [L, hidden_size].
+  1. ESM-2 backbone (frozen weights) extracts per-residue embeddings from the
+     wild-type sequence. Shape: ``[L, hidden_size]`` (``<cls>``/``<eos>`` stripped).
   2. For each mutation (position i, wt -> mt):
        representation = concat([embedding[i], one_hot(wt), one_hot(mt)])
-       shape: [hidden_size + 40]
+       shape: ``[hidden_size + 40]``
   3. MLP head (2 hidden layers, ReLU, dropout) predicts scalar fitness.
   4. MSE loss. Trained per-assay.
 """
@@ -18,6 +18,9 @@ import torch
 import torch.nn as nn
 from transformers import EsmModel
 
+from src.data.tokenize import load_tokenizer, tokenize_sequence
+from src.models.zero_shot import select_device
+
 logger = logging.getLogger(__name__)
 
 N_AMINO_ACIDS = 20  # standard alphabet size
@@ -27,10 +30,6 @@ class MutationRepresentation(nn.Module):
     """Builds per-mutation feature vectors from frozen ESM-2 embeddings."""
 
     def __init__(self, hidden_size: int) -> None:
-        """
-        Args:
-            hidden_size: ESM-2 embedding dimension.
-        """
         super().__init__()
         self.hidden_size = hidden_size
         self.output_size = hidden_size + 2 * N_AMINO_ACIDS
@@ -45,63 +44,59 @@ class MutationRepresentation(nn.Module):
         """Build mutation representations for a batch of mutations.
 
         Args:
-            embeddings: Per-residue embeddings, shape [L, hidden_size].
-            positions: 0-indexed positions of the mutations, shape [B].
-            wt_indices: Integer indices (0–19) of wild-type amino acids, shape [B].
-            mt_indices: Integer indices (0–19) of mutant amino acids, shape [B].
+            embeddings: Per-residue embeddings, shape ``[L, hidden_size]``.
+            positions: 0-indexed mutation positions, shape ``[B]``.
+            wt_indices: Wild-type amino acid indices (0-19), shape ``[B]``.
+            mt_indices: Mutant amino acid indices (0-19), shape ``[B]``.
 
         Returns:
-            Mutation feature matrix of shape [B, hidden_size + 40].
+            Mutation feature matrix of shape ``[B, hidden_size + 40]``.
         """
-        raise NotImplementedError
+        pos_emb = embeddings[positions]  # [B, H]
+        wt_oh = nn.functional.one_hot(wt_indices, N_AMINO_ACIDS).to(pos_emb.dtype)
+        mt_oh = nn.functional.one_hot(mt_indices, N_AMINO_ACIDS).to(pos_emb.dtype)
+        return torch.cat([pos_emb, wt_oh, mt_oh], dim=-1)
 
 
 class MLPHead(nn.Module):
     """Two-layer MLP that maps mutation representations to scalar fitness."""
 
-    def __init__(
-        self,
-        input_size: int,
-        hidden_dims: list[int],
-        dropout: float = 0.1,
-    ) -> None:
-        """
-        Args:
-            input_size: Dimensionality of input features.
-            hidden_dims: List of hidden layer widths (e.g. [256, 64]).
-            dropout: Dropout probability applied after each hidden activation.
-        """
+    def __init__(self, input_size: int, hidden_dims: list[int], dropout: float = 0.1) -> None:
         super().__init__()
-        raise NotImplementedError
+        layers: list[nn.Module] = []
+        prev = input_size
+        for width in hidden_dims:
+            layers += [nn.Linear(prev, width), nn.ReLU(), nn.Dropout(dropout)]
+            prev = width
+        layers.append(nn.Linear(prev, 1))
+        self.net = nn.Sequential(*layers)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        """
-        Args:
-            x: Input tensor of shape [B, input_size].
-
-        Returns:
-            Scalar predictions of shape [B].
-        """
-        raise NotImplementedError
+        return self.net(x).squeeze(-1)
 
 
 class LinearProbe(nn.Module):
     """Frozen ESM-2 backbone + trainable MLP head for fitness prediction."""
+
+    recompute_embeddings_each_step = False
 
     def __init__(
         self,
         backbone: EsmModel,
         head: MLPHead,
         embed_layer: int | str = "last",
+        tokenizer=None,
     ) -> None:
-        """
-        Args:
-            backbone: ESM-2 model (weights are frozen at init).
-            head: Trainable MLP head.
-            embed_layer: Which layer's output to use. 'last' or 0-indexed int.
-        """
         super().__init__()
-        raise NotImplementedError
+        self.backbone = backbone
+        self.head = head
+        self.embed_layer = embed_layer
+        self.tokenizer = tokenizer
+        self.representation = MutationRepresentation(backbone.config.hidden_size)
+        # Freeze the backbone — only the head trains.
+        self.backbone.eval()
+        for param in self.backbone.parameters():
+            param.requires_grad = False
 
     @classmethod
     def from_config(
@@ -110,30 +105,41 @@ class LinearProbe(nn.Module):
         train_config: dict,
         device: torch.device | None = None,
     ) -> LinearProbe:
-        """Construct a LinearProbe from parsed YAML configs.
-
-        Args:
-            model_config: Parsed model YAML (model_name, hidden_size, etc.).
-            train_config: Parsed training YAML (head architecture, dropout, etc.).
-            device: Target device.
-
-        Returns:
-            Initialized LinearProbe with frozen backbone.
-        """
-        raise NotImplementedError
+        """Construct a LinearProbe from parsed YAML configs."""
+        device = device or select_device(None)
+        model_name = model_config["model_name"]
+        backbone = EsmModel.from_pretrained(model_name, torch_dtype=torch.float32)
+        tokenizer = load_tokenizer(model_name)
+        head_cfg = train_config["head"]
+        head = MLPHead(
+            input_size=backbone.config.hidden_size + 2 * N_AMINO_ACIDS,
+            hidden_dims=head_cfg["hidden_dims"],
+            dropout=head_cfg.get("dropout", 0.1),
+        )
+        probe = cls(
+            backbone, head, embed_layer=model_config.get("embed_layer", "last"), tokenizer=tokenizer
+        )
+        probe.to(device)
+        return probe
 
     @torch.no_grad()
     def extract_embeddings(self, sequence: str) -> torch.Tensor:
         """Extract per-residue embeddings for a wild-type sequence.
 
-        Args:
-            sequence: Single-letter amino acid sequence of length L.
-
         Returns:
-            Embedding tensor of shape [L, hidden_size]. The <cls> token
-            embedding is stripped; index 0 corresponds to protein position 0.
+            Embedding tensor of shape ``[L, hidden_size]``. The ``<cls>``/``<eos>``
+            tokens are stripped, so row i corresponds to protein position i.
         """
-        raise NotImplementedError
+        device = next(self.backbone.parameters()).device
+        input_ids = tokenize_sequence(self.tokenizer, sequence).to(device)
+        output_hidden = isinstance(self.embed_layer, int)
+        outputs = self.backbone(input_ids, output_hidden_states=output_hidden)
+        if output_hidden:
+            hidden = outputs.hidden_states[self.embed_layer]
+        else:
+            hidden = outputs.last_hidden_state
+        # Strip <cls> (index 0) and <eos> (index L+1); keep residues 1..L.
+        return hidden[0, 1 : 1 + len(sequence)]
 
     def forward(
         self,
@@ -142,15 +148,6 @@ class LinearProbe(nn.Module):
         wt_indices: torch.Tensor,
         mt_indices: torch.Tensor,
     ) -> torch.Tensor:
-        """Predict fitness scores for a batch of mutations.
-
-        Args:
-            embeddings: Per-residue embeddings [L, hidden_size] (from extract_embeddings).
-            positions: Mutation positions [B].
-            wt_indices: Wild-type amino acid indices [B].
-            mt_indices: Mutant amino acid indices [B].
-
-        Returns:
-            Fitness score predictions [B].
-        """
-        raise NotImplementedError
+        """Predict fitness scores for a batch of mutations."""
+        rep = self.representation(embeddings, positions, wt_indices, mt_indices)
+        return self.head(rep)
